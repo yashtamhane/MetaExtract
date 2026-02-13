@@ -1,0 +1,107 @@
+
+Project Guide: MetaShield (Privacy-First Metadata Tool)
+Table of Contents
+Project Overview & Philosophy
+System Architecture (Client-Side Logic)
+Technology Stack
+Phase I: The Analysis Engine (Reading Metadata)
+Phase II: The Scrubbing Engine (Stripping Data)
+Phase III: User Interface (Dual-Mode UX)
+Phase IV: Advanced Features (Resume Boosters)
+Final Deliverables Checklist
+
+1. Project Overview & Philosophy
+Objective: Build a browser-based tool with two distinct modes:
+Detective Mode (Analyze): Revealing hidden data (EXIF, GPS, Device ID) inside files.
+Ghost Mode (Scrub): Stripping that data to create a "clean" copy for safe sharing.
+Core Philosophy: Zero-Knowledge / Client-Side Only.
+No file is ever uploaded to a server.
+All processing happens in the user's browser memory (RAM).
+This ensures 100% privacy and security for the user.
+
+2. System Architecture (Client-Side Logic)
+The app acts as a Static Web Page that loads powerful JavaScript libraries to manipulate binary data.
+Data Flow:
+Input: User drags & drops a file (Image/Video/PDF).
+Memory: File is converted to an ArrayBuffer or Blob in the browser RAM.
+Processing (Web Worker):
+If Analyze: The parser reads the binary headers and extracts tags.
+If Scrub: The scrubber locates metadata headers and overwrites/removes them, then reconstructs the file.
+Output: The browser generates a blob: URL for the user to download the new file.
+
+3. Technology Stack
+Frontend Framework: React (Functional Components + Hooks).
+Language: TypeScript (Essential for defining metadata interfaces).
+Build Tool: Vite (For fast development and optimized production build).
+Styling: Tailwind CSS (Utility-first for rapid UI development).
+Core Libraries:
+exifreader: Best for reading comprehensive tags from images.
+piexifjs: Best for removing EXIF data from JPEGs without re-compression.
+react-dropzone: For handling drag-and-drop interactions.
+jszip: For zipping multiple "cleaned" files into one download.
+(Optional) ffmpeg.wasm: For stripping metadata from videos.
+
+4. Phase I: The Analysis Engine (Reading Metadata)
+Goal: Create the "Detective Mode" that exposes hidden data.
+Step 1: The Parsing Logic
+Function: analyzeFile(file: File)
+Process:
+Read file using ExifReader.load(file).
+Extract key tags: GPSLatitude, GPSLongitude, Model (Camera), Software, DateTimeOriginal.
+Risk Calculation: Assign a "Privacy Risk Score" (0–100).
++50 points if GPS is found.
++20 points if unique Serial Number/Lens ID is found.
++10 points for timestamps.
+Step 2: Visualizing the Data
+The Report Card:
+Display a list of found tags.
+Map Preview: If GPS is found, use Leaflet.js (OpenStreetMap) to show a mini-map pin of exactly where the photo was taken. This is a high-impact visual feature.
+
+5. Phase II: The Scrubbing Engine (Stripping Data)
+Goal: Create the "Ghost Mode" that sanitizes files.
+Step 1: Image Scrubbing (The "Non-Destructive" Method)
+Challenge: We must remove metadata without re-compressing the image (which lowers quality).
+Solution: Use binary manipulation.
+JPEG: Use piexifjs.remove(binaryString). It cuts out the EXIF segment bytes and stitches the file back together.
+PNG: Create a canvas, draw the image, and export it as a new blob (strips metadata by default), OR use a library like png-metadata-stripper.
+Step 2: Video Scrubbing (Advanced)
+Library: ffmpeg.wasm (WebAssembly).
+Command: ffmpeg -i input.mp4 -map_metadata -1 -c:v copy -c:a copy output.mp4
+-map_metadata -1: Removes global metadata.
+-c copy: Copies video/audio streams directly (Instant processing, no quality loss).
+
+6. Phase III: User Interface (Dual-Mode UX)
+Design Style: Dark Mode, Cyberpunk/Privacy aesthetic (Black, Green, Grey).
+UI Component Structure:
+Header: Logo (Shield Icon) + Toggle Switch ("Analyze" vs "Sanitize").
+Drop Zone (Hero): Large area with dotted border. Changes color on drag-over.
+File Grid:
+Displays cards for each uploaded file.
+Card UI: Thumbnail | File Name | "Risk Badge" (Red/Green).
+The Inspector Modal (Popup):
+When clicking a file in "Analyze" mode, open a modal showing the raw JSON data and the Map.
+The Action Bar (Bottom):
+Button: "Clean All & Download ZIP".
+
+7. Phase IV: Advanced Features (Resume Boosters)
+Add these to make the project stand out to recruiters:
+PWA Support (Offline Capability):
+Configure vite-plugin-pwa.
+Enable the app to work 100% offline (Airplane Mode). This proves the "Client-Side Only" claim.
+"Before vs. After" Validator:
+After scrubbing, automatically re-run the analyzeFile function on the new file.
+Show a checkmark: "Verified: 0 Metadata Tags Found."
+Batch Processing:
+Allow users to drop a folder of 100 images.
+Process them in a loop and zip them up.
+
+8. Final Deliverables Checklist
+Ensure the developer delivers these exact items:
+[ ] Source Code: A clean GitHub repository with README.md instructions.
+[ ] No API Calls: Verify in Chrome DevTools > Network tab that 0 requests are sent when analyzing/cleaning a file.
+[ ] Map Integration: Functional OpenStreetMap preview for photos with GPS.
+[ ] Video Support: Functional scrubbing for .mp4 files using WASM.
+[ ] Mobile Responsive: The UI works perfectly on a mobile phone browser.
+[ ] Deployment: Hosted on Vercel or Netlify (Free tier is sufficient).
+
+
