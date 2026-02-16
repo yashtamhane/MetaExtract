@@ -6,10 +6,10 @@ A privacy-first metadata analysis and scrubbing tool that runs entirely in your 
 
 Every photo and video you take embeds hidden metadata: GPS coordinates, camera serial numbers, timestamps, device info, and more. MetaExtract lets you:
 
-- **Analyze** — Scan images and videos to see all embedded metadata, with a privacy risk score highlighting the most sensitive fields (GPS, serial numbers, timestamps)
-- **Sanitize** — Strip all metadata from your files using canvas redraw, producing clean copies with zero embedded data
+- **Analyze** — Scan images and videos to see all embedded metadata, with a privacy risk score highlighting the most sensitive fields
+- **Sanitize** — Strip all metadata from your files, producing clean copies with zero embedded data
 - **Inspect** — Full-screen file inspector with map preview for GPS coordinates, grouped metadata tags, and raw JSON export
-- **Download** — Download individual cleaned files or batch download as a ZIP
+- **Batch Download** — Download individual cleaned files or batch download as a ZIP
 
 ## Supported Formats
 
@@ -23,10 +23,10 @@ Every photo and video you take embeds hidden metadata: GPS coordinates, camera s
 
 ## How It Works
 
-1. **Analysis** — Uses [ExifReader](https://github.com/niclas/exifreader) to parse EXIF, XMP, IPTC, and ICC metadata from files
-2. **Sanitization** — Redraws images through an HTML Canvas, which creates a fresh image from pixel data with no metadata. Videos are processed with FFmpeg WASM using `-map_metadata -1`
-3. **Risk Scoring** — Calculates a privacy risk score based on what metadata is present (GPS = 50pts, serial number = 20pts, lens model = 20pts, timestamp = 10pts)
-4. **Persistence** — Optional IndexedDB storage so your session survives page reloads (toggle in the header)
+1. **Analysis** — Uses [ExifReader](https://github.com/mattiasw/exifreader) to parse EXIF, XMP, IPTC, and ICC metadata
+2. **Sanitization** — Redraws images through an HTML Canvas (fresh pixel data, no metadata). Videos are processed with FFmpeg WASM using `-map_metadata -1`
+3. **Risk Scoring** — Calculates a privacy risk score based on metadata present (GPS = 50pts, serial number = 20pts, lens model = 20pts, timestamp = 10pts)
+4. **Persistence** — Optional IndexedDB storage so your session survives page reloads
 
 Everything runs client-side. The app works offline as a PWA.
 
@@ -34,20 +34,15 @@ Everything runs client-side. The app works offline as a PWA.
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org/) v18 or later
-- npm (comes with Node.js)
+- [Node.js](https://nodejs.org/) v18+
+- npm
 
 ### Install & Run
 
 ```bash
-# Clone the repository
-git clone https://github.com/YOUR_USERNAME/MetaExtract.git
+git clone https://github.com/yashtamhane/MetaExtract.git
 cd MetaExtract
-
-# Install dependencies
 npm install
-
-# Start development server
 npm run dev
 ```
 
@@ -59,25 +54,19 @@ The app will be available at `http://localhost:5173`.
 npm run build
 ```
 
-The built files will be in the `dist/` folder. You can serve them with any static file server, or deploy to GitHub Pages, Vercel, Netlify, etc.
-
-### Preview Production Build
-
-```bash
-npm run preview
-```
+Output goes to `dist/`. Deploy to any static host (GitHub Pages, Vercel, Netlify, etc.).
 
 ## Tech Stack
 
 - **React 19** + TypeScript
 - **Vite** — Build tool
-- **Tailwind CSS v4** — Styling with custom theme tokens
+- **Tailwind CSS v4** — Styling
 - **ExifReader** — Metadata parsing
 - **FFmpeg WASM** — Video metadata stripping (lazy-loaded)
-- **heic-decode** — HEIC support for browsers without native decoding
+- **heic-decode** — HEIC support for non-Safari browsers
 - **Leaflet** — Map preview for GPS coordinates (lazy-loaded)
-- **JSZip** — Batch download as ZIP
-- **idb** — IndexedDB wrapper for optional session persistence
+- **JSZip** — Batch ZIP downloads
+- **idb** — IndexedDB wrapper for session persistence
 - **vite-plugin-pwa** — Offline PWA support
 
 ## Project Structure
@@ -88,21 +77,25 @@ src/
 │   ├── Header.tsx          # Logo, mode tabs, persist toggle
 │   ├── DropZone.tsx        # File upload area
 │   ├── FileCard.tsx        # File thumbnail card with risk badge
+│   ├── FileGrid.tsx        # Grid layout for file cards
 │   ├── ActionBar.tsx       # Floating action bar (clean/download)
-│   ├── HackerStats.tsx     # Live stats panel (clock, counters)
+│   ├── HackerStats.tsx     # Live stats panel
 │   └── InspectorModal.tsx  # Full-screen file inspector
 ├── utils/
-│   ├── analyzer.ts         # Metadata extraction + structural tag filtering
-│   ├── scrubber.ts         # Canvas redraw + FFmpeg metadata stripping
+│   ├── analyzer.ts         # Metadata extraction + tag filtering
+│   ├── scrubber.ts         # Canvas redraw + FFmpeg stripping
 │   ├── riskCalculator.ts   # Privacy risk scoring
 │   ├── heicDecoder.ts      # HEIC decoding utility
 │   └── persistence.ts      # IndexedDB session storage
 ├── types/
-│   └── metadata.ts         # TypeScript interfaces
+│   ├── metadata.ts         # TypeScript interfaces
+│   ├── heic-decode.d.ts    # heic-decode type declarations
+│   └── piexifjs.d.ts       # piexifjs type declarations
 ├── App.tsx                 # Main application
+├── main.tsx                # Entry point
 └── index.css               # Theme + animations
 ```
 
 ## License
 
-MIT
+[MIT](LICENSE)
